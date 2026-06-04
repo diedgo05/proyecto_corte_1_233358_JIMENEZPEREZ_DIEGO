@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Telco Churn — OLAP</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <h2>📡 Telco Churn</h2>
+    <span>Pipeline de Minería de Datos</span>
+  </div>
+  <nav>
+    <div class="nav-section">General</div>
+    <a href="index.html" class="nav-link"><span class="icon">📊</span> Dashboard</a>
+    <div class="nav-section">OLAP</div>
+    <a href="olap.html" class="nav-link active"><span class="icon">🔍</span> Consultas OLAP</a>
+    <div class="nav-section">Modelos</div>
+    <a href="clasificacion.html" class="nav-link"><span class="icon">🎯</span> Clasificación</a>
+    <a href="regresion.html" class="nav-link"><span class="icon">📈</span> Regresión</a>
+  </nav>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <h1>Consultas OLAP — Warehouse DuckDB</h1>
+    <div class="status-badge"><div class="status-dot"></div>Esquema Estrella</div>
+  </div>
+
+  <div class="content">
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="rollup">📈 Roll-Up</button>
+      <button class="tab-btn" data-tab="drilldown">🔎 Drill-Down</button>
+      <button class="tab-btn" data-tab="slice">✂️ Slice</button>
+      <button class="tab-btn" data-tab="dice">🎲 Dice</button>
+    </div>
+
+    <!-- ROLL-UP -->
+    <div class="olap-section" id="section-rollup">
+      <div class="panel">
+        <div class="panel-header">
+          <h3>Roll-Up — Jerarquía de análisis</h3>
+          <span>Sube el nivel de agregación</span>
+        </div>
+        <div class="panel-body">
+          <p style="font-size:.82rem;color:var(--text-muted);margin-bottom:14px">
+            El Roll-Up sube en la jerarquía: de tipo de contrato → rango de permanencia → total general.
+          </p>
+          <div class="select-group">
+            <button class="btn btn-secondary btn-sm rollup-btn active" data-level="contract">Por Contrato</button>
+            <button class="btn btn-secondary btn-sm rollup-btn" data-level="tenure_group">Por Permanencia</button>
+            <button class="btn btn-secondary btn-sm rollup-btn" data-level="total">Total General</button>
+          </div>
+          <div id="rollup-result"><div class="loading"><div class="spinner"></div>Cargando...</div></div>
+          <canvas id="olap-chart" height="120" style="margin-top:20px"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- DRILL-DOWN -->
+    <div class="olap-section" id="section-drilldown" style="display:none">
+      <div class="panel">
+        <div class="panel-header">
+          <h3>Drill-Down — Detalle de servicios</h3>
+          <span>Baja en la jerarquía de servicios de internet</span>
+        </div>
+        <div class="panel-body">
+          <p style="font-size:.82rem;color:var(--text-muted);margin-bottom:14px">
+            Navega de categoría de internet → seguridad online → streaming.
+          </p>
+          <div class="filter-card">
+            <div class="form-group">
+              <label>Nivel de detalle</label>
+              <select id="dd-level">
+                <option value="internet">Internet Service (nivel categoría)</option>
+                <option value="security">Online Security (drill-down)</option>
+                <option value="streaming">Streaming TV + Movies (detalle máximo)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Filtrar internet (opcional)</label>
+              <select id="dd-filter">
+                <option value="">Sin filtro</option>
+                <option value="Fiber optic">Fiber optic</option>
+                <option value="DSL">DSL</option>
+                <option value="No">Sin internet</option>
+              </select>
+            </div>
+          </div>
+          <div id="drilldown-result"><div class="loading"><div class="spinner"></div>Cargando...</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLICE -->
+    <div class="olap-section" id="section-slice" style="display:none">
+      <div class="panel">
+        <div class="panel-header">
+          <h3>Slice — Fijar dimensión demográfica</h3>
+          <span>Reduce el cubo fijando SeniorCitizen</span>
+        </div>
+        <div class="panel-body">
+          <p style="font-size:.82rem;color:var(--text-muted);margin-bottom:14px">
+            Al fijar la dimensión <strong>SeniorCitizen</strong>, el cubo 3D (demografía × contrato × servicios) 
+            se convierte en un plano 2D (contrato × internet) para ese segmento.
+          </p>
+          <div class="filter-card">
+            <div class="form-group">
+              <label>Senior Citizen</label>
+              <select id="slice-senior">
+                <option value="Yes">Sí (adultos mayores)</option>
+                <option value="No">No</option>
+              </select>
+            </div>
+          </div>
+          <div id="slice-result"><div class="loading"><div class="spinner"></div>Cargando...</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DICE -->
+    <div class="olap-section" id="section-dice" style="display:none">
+      <div class="panel">
+        <div class="panel-header">
+          <h3>Dice — Filtro en múltiples dimensiones</h3>
+          <span>Selecciona un subcubo con condiciones en contrato e internet</span>
+        </div>
+        <div class="panel-body">
+          <p style="font-size:.82rem;color:var(--text-muted);margin-bottom:14px">
+            A diferencia del Slice (un valor), el Dice permite rangos y listas en varias dimensiones simultáneamente.
+          </p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:16px">
+            <div>
+              <div class="metric-label" style="margin-bottom:10px">Tipo de Contrato</div>
+              <label style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:.875rem">
+                <input type="checkbox" class="dice-contract" value="Month-to-month" checked> Month-to-month
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:.875rem">
+                <input type="checkbox" class="dice-contract" value="One year"> One year
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;font-size:.875rem">
+                <input type="checkbox" class="dice-contract" value="Two year"> Two year
+              </label>
+            </div>
+            <div>
+              <div class="metric-label" style="margin-bottom:10px">Servicio de Internet</div>
+              <label style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:.875rem">
+                <input type="checkbox" class="dice-internet" value="Fiber optic" checked> Fiber optic
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:.875rem">
+                <input type="checkbox" class="dice-internet" value="DSL"> DSL
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;font-size:.875rem">
+                <input type="checkbox" class="dice-internet" value="No"> Sin internet
+              </label>
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="loadDice()">🎲 Ejecutar Dice</button>
+          <div id="dice-result" style="margin-top:16px"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="js/api.js"></script>
+<script src="js/olap.js"></script>
+</body>
+</html>

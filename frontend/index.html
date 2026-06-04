@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Telco Churn — Dashboard</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <h2>📡 Telco Churn</h2>
+    <span>Pipeline de Minería de Datos</span>
+  </div>
+  <nav>
+    <div class="nav-section">General</div>
+    <a href="index.html" class="nav-link active"><span class="icon">📊</span> Dashboard</a>
+    <div class="nav-section">OLAP</div>
+    <a href="olap.html" class="nav-link"><span class="icon">🔍</span> Consultas OLAP</a>
+    <div class="nav-section">Modelos</div>
+    <a href="clasificacion.html" class="nav-link"><span class="icon">🎯</span> Clasificación</a>
+    <a href="regresion.html" class="nav-link"><span class="icon">📈</span> Regresión</a>
+  </nav>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <h1>Dashboard General</h1>
+    <div class="status-badge">
+      <div class="status-dot"></div>
+      API Conectada
+    </div>
+  </div>
+
+  <div class="content">
+    <div id="dash-error" style="display:none;background:rgba(230,57,70,.1);border:1px solid var(--danger);border-radius:10px;padding:14px 18px;color:var(--danger);margin-bottom:20px;font-size:.875rem"></div>
+
+    <div class="cards-grid">
+      <div class="metric-card purple">
+        <div class="metric-label">Total Clientes</div>
+        <div class="metric-value" id="total-clientes">—</div>
+        <div class="metric-sub">Dataset Telco Churn</div>
+      </div>
+      <div class="metric-card pink">
+        <div class="metric-label">Clientes Churn</div>
+        <div class="metric-value" id="total-churn">—</div>
+        <div class="metric-sub">Cancelaron el servicio</div>
+      </div>
+      <div class="metric-card orange">
+        <div class="metric-label">Churn Rate</div>
+        <div class="metric-value" id="churn-rate">—</div>
+        <div class="metric-sub">Dataset desbalanceado (~26.5%)</div>
+      </div>
+      <div class="metric-card teal">
+        <div class="metric-label">Cargo Mensual Prom.</div>
+        <div class="metric-value" id="avg-monthly">—</div>
+        <div class="metric-sub">Por cliente activo</div>
+      </div>
+      <div class="metric-card purple">
+        <div class="metric-label">Revenue Total</div>
+        <div class="metric-value" style="font-size:1.4rem" id="total-revenue">—</div>
+        <div class="metric-sub">TotalCharges acumulado</div>
+      </div>
+      <div class="metric-card teal">
+        <div class="metric-label">Permanencia Prom.</div>
+        <div class="metric-value" id="avg-tenure">—</div>
+        <div class="metric-sub">Meses promedio</div>
+      </div>
+    </div>
+
+    <div class="panels-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <h3>Churn Rate por Tipo de Contrato</h3>
+          <span>Roll-Up view</span>
+        </div>
+        <div class="panel-body">
+          <canvas id="chart-contract" height="200"></canvas>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header">
+          <h3>Distribución por Servicio de Internet</h3>
+          <span>Clientes por categoría</span>
+        </div>
+        <div class="panel-body">
+          <canvas id="chart-internet" height="200"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel panel-full">
+      <div class="panel-header">
+        <h3>Acerca del Dataset</h3>
+        <span>Telco Customer Churn — IBM</span>
+      </div>
+      <div class="panel-body">
+        <p style="font-size:.875rem;color:var(--text-muted);line-height:1.7">
+          El dataset Telco Customer Churn de IBM contiene información de ~7,043 clientes de una empresa de telecomunicaciones.
+          Incluye datos demográficos, servicios contratados, tipo de contrato y si el cliente canceló el servicio (Churn).
+          El pipeline construido sobre este dataset integra: EDA reproducible, Data Warehouse en DuckDB con esquema estrella,
+          modelos de clasificación para predecir Churn y regresión para estimar TotalCharges, expuestos a través de esta API FastAPI.
+        </p>
+        <div style="display:flex;gap:20px;margin-top:16px;flex-wrap:wrap">
+          <div style="font-size:.8rem;color:var(--text-muted)">📁 <strong style="color:var(--text-main)">21 columnas</strong> originales</div>
+          <div style="font-size:.8rem;color:var(--text-muted)">🏗️ <strong style="color:var(--text-main)">Esquema estrella</strong> — 3 dimensiones</div>
+          <div style="font-size:.8rem;color:var(--text-muted)">🎯 <strong style="color:var(--text-main)">4 modelos</strong> de clasificación comparados</div>
+          <div style="font-size:.8rem;color:var(--text-muted)">📈 <strong style="color:var(--text-main)">3 modelos</strong> de regresión comparados</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="js/api.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>

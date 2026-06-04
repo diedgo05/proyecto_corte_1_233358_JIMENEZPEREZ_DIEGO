@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Telco Churn — Clasificación</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <h2>📡 Telco Churn</h2>
+    <span>Pipeline de Minería de Datos</span>
+  </div>
+  <nav>
+    <div class="nav-section">General</div>
+    <a href="index.html" class="nav-link"><span class="icon">📊</span> Dashboard</a>
+    <div class="nav-section">OLAP</div>
+    <a href="olap.html" class="nav-link"><span class="icon">🔍</span> Consultas OLAP</a>
+    <div class="nav-section">Modelos</div>
+    <a href="clasificacion.html" class="nav-link active"><span class="icon">🎯</span> Clasificación</a>
+    <a href="regresion.html" class="nav-link"><span class="icon">📈</span> Regresión</a>
+  </nav>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <h1>Clasificación — Predecir Churn</h1>
+    <div class="status-badge"><div class="status-dot"></div>4 modelos comparados</div>
+  </div>
+
+  <div class="content">
+
+    <div class="panel" style="margin-bottom:24px">
+      <div class="panel-header">
+        <h3>Comparación de Modelos</h3>
+        <span>Validación cruzada estratificada 5-fold · Métrica prioritaria: AUC (dataset desbalanceado)</span>
+      </div>
+      <div class="panel-body">
+        <div class="model-grid" id="clf-models">
+          <div class="loading"><div class="spinner"></div>Cargando métricas...</div>
+        </div>
+        <p style="font-size:.78rem;color:var(--text-muted);margin-top:16px">
+          ⚠️ No se usa Accuracy como métrica principal porque el dataset tiene ~26.5% de churn. 
+          Un modelo que siempre prediga "No Churn" tendría 73.5% de accuracy pero sería inútil.
+          El AUC y F1 son más honestos con datos desbalanceados.
+        </p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h3>Predicción en Vivo</h3>
+        <span>Ingresa los datos del cliente para predecir si hará churn</span>
+      </div>
+      <div class="panel-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Género</label>
+            <select id="f-gender"><option>Male</option><option>Female</option></select>
+          </div>
+          <div class="form-group">
+            <label>Adulto Mayor</label>
+            <select id="f-senior"><option value="No">No</option><option value="Yes">Sí</option></select>
+          </div>
+          <div class="form-group">
+            <label>Tiene Pareja</label>
+            <select id="f-partner"><option value="No">No</option><option value="Yes">Sí</option></select>
+          </div>
+          <div class="form-group">
+            <label>Dependientes</label>
+            <select id="f-dependents"><option value="No">No</option><option value="Yes">Sí</option></select>
+          </div>
+          <div class="form-group">
+            <label>Tenure (meses)</label>
+            <input type="number" id="f-tenure" value="2" min="0" max="72">
+          </div>
+          <div class="form-group">
+            <label>Servicio Telefónico</label>
+            <select id="f-phone"><option value="Yes">Sí</option><option value="No">No</option></select>
+          </div>
+          <div class="form-group">
+            <label>Múltiples Líneas</label>
+            <select id="f-multilines">
+              <option value="No">No</option>
+              <option value="Yes">Sí</option>
+              <option value="No phone service">Sin servicio</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Servicio de Internet</label>
+            <select id="f-internet">
+              <option value="Fiber optic">Fiber optic</option>
+              <option value="DSL">DSL</option>
+              <option value="No">Sin internet</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Seguridad Online</label>
+            <select id="f-security">
+              <option value="No">No</option><option value="Yes">Sí</option>
+              <option value="No internet service">Sin internet</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Backup Online</label>
+            <select id="f-backup">
+              <option value="No">No</option><option value="Yes">Sí</option>
+              <option value="No internet service">Sin internet</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Protección de Dispositivo</label>
+            <select id="f-device">
+              <option value="No">No</option><option value="Yes">Sí</option>
+              <option value="No internet service">Sin internet</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Soporte Técnico</label>
+            <select id="f-tech">
+              <option value="No">No</option><option value="Yes">Sí</option>
+              <option value="No internet service">Sin internet</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Streaming TV</label>
+            <select id="f-stv">
+              <option value="No">No</option><option value="Yes">Sí</option>
+              <option value="No internet service">Sin internet</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Streaming Movies</label>
+            <select id="f-smovies">
+              <option value="No">No</option><option value="Yes">Sí</option>
+              <option value="No internet service">Sin internet</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Tipo de Contrato</label>
+            <select id="f-contract">
+              <option value="Month-to-month">Month-to-month</option>
+              <option value="One year">One year</option>
+              <option value="Two year">Two year</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Factura sin Papel</label>
+            <select id="f-paperless"><option value="Yes">Sí</option><option value="No">No</option></select>
+          </div>
+          <div class="form-group">
+            <label>Método de Pago</label>
+            <select id="f-payment">
+              <option value="Electronic check">Electronic check</option>
+              <option value="Mailed check">Mailed check</option>
+              <option value="Bank transfer (automatic)">Bank transfer</option>
+              <option value="Credit card (automatic)">Credit card</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Cargo Mensual ($)</label>
+            <input type="number" id="f-monthly" value="70.70" step="0.01" min="0">
+          </div>
+        </div>
+
+        <button class="btn btn-primary" id="btn-predict">🎯 Predecir Churn</button>
+
+        <div class="result-box" id="clf-result"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/clasificacion.js"></script>
+</body>
+</html>

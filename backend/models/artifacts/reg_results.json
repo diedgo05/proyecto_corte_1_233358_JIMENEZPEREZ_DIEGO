@@ -1,0 +1,20 @@
+{
+  "Ridge": {
+    "cv_r2": 0.9051,
+    "test_rmse": 674.02,
+    "test_mae": 541.08,
+    "test_r2": 0.9121
+  },
+  "Decision Tree Reg": {
+    "cv_r2": 0.9906,
+    "test_rmse": 212.98,
+    "test_mae": 149.39,
+    "test_r2": 0.9912
+  },
+  "Random Forest": {
+    "cv_r2": 0.9987,
+    "test_rmse": 81.86,
+    "test_mae": 54.15,
+    "test_r2": 0.9987
+  }
+}
